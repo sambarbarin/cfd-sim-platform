@@ -6,18 +6,27 @@ updates:
       interval: weekly
     commit-message:
       prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: gomod
     directory: /services/pricing-feed
     schedule:
       interval: weekly
     commit-message:
       prefix: "chore(pricing-feed)"
+    groups:
+      go-deps:
+        patterns: ["*"]
   - package-ecosystem: pip
     directory: /services/order-api
     schedule:
       interval: weekly
     commit-message:
       prefix: "chore(order-api)"
+    groups:
+      python-deps:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /services/pricing-feed
     schedule:
@@ -30,3 +39,7 @@ updates:
       interval: weekly
     commit-message:
       prefix: "chore(order-api)"
+    ignore:
+      # on reste sur Python 3.12 ; les montées de version se font volontairement
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
