@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+
 	"github.com/sambarbarin/cfd-sim-platform/services/pricing-feed/internal/pricing"
 )
 
@@ -19,12 +21,17 @@ func New(gen *pricing.Generator, interval time.Duration) http.Handler {
 		_, _ = w.Write([]byte("ok"))
 	})
 
+	mux.Handle("GET /metrics", promhttp.Handler())
+
 	mux.HandleFunc("GET /prices/stream", func(w http.ResponseWriter, r *http.Request) {
 		flusher, ok := w.(http.Flusher)
 		if !ok {
 			http.Error(w, "streaming non supporté", http.StatusInternalServerError)
 			return
 		}
+		streamClients.Inc()
+		defer streamClients.Dec()
+
 		w.Header().Set("Content-Type", "text/event-stream")
 		w.Header().Set("Cache-Control", "no-cache")
 		w.Header().Set("Connection", "keep-alive")
@@ -43,6 +50,7 @@ func New(gen *pricing.Generator, interval time.Duration) http.Handler {
 						continue
 					}
 					fmt.Fprintf(w, "event: tick\ndata: %s\n\n", b)
+					ticksPublished.WithLabelValues(tk.Symbol).Inc()
 				}
 				flusher.Flush()
 			}

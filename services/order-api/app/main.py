@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.config import Settings, get_settings
 from app.db import OrderRow, make_engine, make_session_factory, session_scope
 from app.domain import Fill, Position, Side, compute_positions, fill_price
+from app.observability import ORDERS, configure_logging, install_metrics
 from app.prices import FeedPriceProvider, PriceProvider
 
 
@@ -67,6 +68,7 @@ def create_app(
     engine: Engine | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
+    configure_logging(settings.log_level)
     engine = engine or make_engine(settings.database_url)
     factory: sessionmaker[Session] = make_session_factory(engine)
     feed: FeedPriceProvider | None = None
@@ -86,6 +88,7 @@ def create_app(
                     await task
 
     app = FastAPI(title="order-api", version="0.1.0", lifespan=lifespan)
+    install_metrics(app)
 
     def get_session() -> Iterator[Session]:
         yield from session_scope(factory)
@@ -119,6 +122,7 @@ def create_app(
         )
         session.add(row)
         session.commit()
+        ORDERS.labels(order.symbol, order.side.value).inc()
         return row
 
     @app.get("/orders", response_model=list[OrderOut])

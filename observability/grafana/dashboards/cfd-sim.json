@@ -1,0 +1,33 @@
+{
+  "title": "CFD Sim - Vue d'ensemble",
+  "uid": "cfd-sim-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "timeseries", "title": "Requêtes/s par route", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum by (route, status) (rate(order_api_http_requests_total[1m]))", "legendFormat": "{{route}} {{status}}"}]},
+    {"id": 2, "type": "timeseries", "title": "Latence p95 POST /orders (SLO 300 ms)", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+     "targets": [{"expr": "order_api:orders_latency_p95:5m", "legendFormat": "p95"}]},
+    {"id": 3, "type": "stat", "title": "Disponibilité POST /orders (SLO 99,5 %)", "gridPos": {"x": 0, "y": 8, "w": 6, "h": 5},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+     "targets": [{"expr": "order_api:orders_availability:ratio_rate5m"}]},
+    {"id": 4, "type": "stat", "title": "Flux de prix connecté", "gridPos": {"x": 6, "y": 8, "w": 6, "h": 5},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "order_api_price_feed_up"}]},
+    {"id": 5, "type": "timeseries", "title": "Ordres/s par symbole et sens", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 5},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum by (symbol, side) (rate(order_api_orders_total[1m]))", "legendFormat": "{{symbol}} {{side}}"}]},
+    {"id": 6, "type": "timeseries", "title": "Ticks publiés/s", "gridPos": {"x": 0, "y": 13, "w": 12, "h": 7},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum by (symbol) (rate(pricing_feed_ticks_published_total[1m]))", "legendFormat": "{{symbol}}"}]},
+    {"id": 7, "type": "stat", "title": "Clients du flux", "gridPos": {"x": 12, "y": 13, "w": 12, "h": 7},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum(pricing_feed_stream_clients)"}]}
+  ]
+}
