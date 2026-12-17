@@ -1,3 +1,3 @@
 module github.com/sambarbarin/cfd-sim-platform/services/pricing-feed
 
-go 1.23
+go 1.26
