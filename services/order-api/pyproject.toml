@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
@@ -10,20 +10,20 @@ name = "order-api"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.115",
-    "uvicorn[standard]>=0.30",
-    "pydantic-settings>=2.4",
-    "sqlalchemy>=2.0",
-    "alembic>=1.13",
-    "psycopg[binary]>=3.2",
-    "httpx>=0.27",
+    "fastapi>=0.168.0",
+    "uvicorn[standard]>=0.57.0",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.1.10",
+    "alembic>=1.20.1",
+    "psycopg[binary]>=3.3.10",
+    "httpx>=0.29.0",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8",
-    "ruff>=0.6",
-    "mypy>=1.11",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+    "mypy>=2.4.1",
 ]
 
 [tool.ruff]
