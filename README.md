@@ -7,10 +7,12 @@ Mini plateforme de trading CFD **simulée** (projet d'entraînement, données 10
 - Workflow avec GitHub Copilot
 - DevOps : Docker, Kubernetes, observabilité
 
-## Architecture prévue
+## Architecture
 - `pricing-feed` (Go) : flux de prix simulé
 - `order-api` (Python/FastAPI) : ordres et positions
-- Postgres, Docker Compose, puis kind + Prometheus/Grafana
+- Postgres, Docker Compose, kind, Prometheus/Grafana
+
+Diagrammes : [docs/architecture.md](docs/architecture.md). Décisions : [docs/adr](docs/adr/README.md).
 
 ## Lancer en local
 
@@ -69,4 +71,4 @@ Manifests dans `k8s/` (base + overlay `local`) : pods non-root et en lecture seu
 (deny par défaut), migrations Alembic en initContainer. Le mot de passe Postgres est généré à la volée dans un Secret, jamais commité.
 
 ## Statut
-MVP : flux de prix simulé, ordres au marché, positions, P&L et marge. CI/CD, Kubernetes et observabilité en place ; documentation (ADR, diagrammes) à venir.
+MVP : flux de prix simulé, ordres au marché, positions, P&L et marge. CI/CD, Kubernetes et observabilité en place ; documentation (ADR, diagrammes) en place.
