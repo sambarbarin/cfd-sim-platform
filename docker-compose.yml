@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cfd}
+      POSTGRES_USER: ${POSTGRES_USER:-cfd}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  pricing-feed:
+    build: ./services/pricing-feed
+    environment:
+      PRICING_ADDR: ":8081"
+      PRICING_INTERVAL_MS: ${PRICING_INTERVAL_MS:-500}
+    ports:
+      - "127.0.0.1:8081:8081"
+
+  order-api:
+    build: ./services/order-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      pricing-feed:
+        condition: service_started
+    environment:
+      ORDER_API_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-cfd}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-cfd}
+      ORDER_API_PRICING_FEED_URL: http://pricing-feed:8081/prices/stream
+      ORDER_API_MARGIN_RATE: ${ORDER_API_MARGIN_RATE:-0.05}
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  pgdata:
