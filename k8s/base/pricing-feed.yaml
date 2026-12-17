@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pricing-feed
+spec:
+  selector:
+    app: pricing-feed
+  ports:
+    - port: 8081
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pricing-feed
+spec:
+  # un seul réplica : chaque instance génère sa propre marche aléatoire
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pricing-feed
+  template:
+    metadata:
+      labels:
+        app: pricing-feed
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pricing-feed
+          image: pricing-feed
+          ports:
+            - name: http
+              containerPort: 8081
+          env:
+            - name: PRICING_ADDR
+              value: ":8081"
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
