@@ -1,0 +1,17 @@
+name: Feature
+description: Proposer une fonctionnalité
+labels: [enhancement]
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: Contexte / objectif
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Critères d'acceptation
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
