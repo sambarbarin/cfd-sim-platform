@@ -1,0 +1,32 @@
+groups:
+  - name: order-api-slo
+    rules:
+      - record: order_api:orders_availability:ratio_rate5m
+        expr: |
+          1 - (
+            (sum(rate(order_api_http_requests_total{route="/orders",method="POST",status=~"5.."}[5m])) or vector(0))
+            /
+            clamp_min(sum(rate(order_api_http_requests_total{route="/orders",method="POST"}[5m])), 1e-9)
+          )
+      - record: order_api:orders_latency_p95:5m
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(order_api_http_request_duration_seconds_bucket{route="/orders",method="POST"}[5m])))
+      - alert: OrderAPIAvailabilitySLOBreach
+        expr: order_api:orders_availability:ratio_rate5m < 0.995
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "Disponibilité POST /orders sous 99,5 % (SLO)"
+      - alert: OrderAPILatencySLOBreach
+        expr: order_api:orders_latency_p95:5m > 0.3
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "p95 de POST /orders au-dessus de 300 ms (SLO)"
+      - alert: PriceFeedDown
+        expr: order_api_price_feed_up == 0
+        for: 1m
+        labels: {severity: page}
+        annotations:
+          summary: "order-api n'est plus connecté au flux de prix"

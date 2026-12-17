@@ -9,6 +9,7 @@ from typing import Protocol
 import httpx
 
 from app.domain import Quote
+from app.observability import FEED_UP
 
 log = logging.getLogger(__name__)
 
@@ -51,6 +52,7 @@ class FeedPriceProvider:
                     client.stream("GET", self._url) as resp,
                 ):
                     resp.raise_for_status()
+                    FEED_UP.set(1)
                     async for line in resp.aiter_lines():
                         if line.startswith("data: "):
                             quote = parse_tick(line.removeprefix("data: "))
@@ -58,5 +60,6 @@ class FeedPriceProvider:
             except asyncio.CancelledError:
                 raise
             except Exception:
+                FEED_UP.set(0)
                 log.warning("flux de prix indisponible, nouvelle tentative", exc_info=True)
                 await asyncio.sleep(2)

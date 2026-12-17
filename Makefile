@@ -1,4 +1,4 @@
-.PHONY: help up down logs test test-go test-py lint fmt k8s-up k8s-rollback k8s-down
+.PHONY: help up up-obs load-test down logs test test-go test-py lint fmt k8s-up k8s-rollback k8s-down
 
 PY := services/order-api/.venv/bin
 GO ?= go
@@ -10,7 +10,13 @@ up: ## Lance la stack (copier .env.example vers .env avant)
 	docker compose up --build -d
 
 down:
-	docker compose down
+	docker compose --profile observability down
+
+up-obs: ## Stack + Prometheus (9090) + Grafana (3000)
+	docker compose --profile observability up --build -d
+
+load-test: ## Test de charge k6 (stack lancée)
+	docker run --rm -i --network host -v $(PWD)/loadtest:/scripts grafana/k6 run /scripts/orders.js
 
 logs:
 	docker compose logs -f

@@ -26,6 +26,40 @@ func TestHealthz(t *testing.T) {
 	}
 }
 
+func TestMetricsExposeTicksAfterStreaming(t *testing.T) {
+	srv := httptest.NewServer(New(pricing.NewGenerator(pricing.DefaultInstruments(), 1), time.Millisecond))
+	defer srv.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, srv.URL+"/prices/stream", nil)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sc := bufio.NewScanner(resp.Body)
+	for sc.Scan() {
+		if strings.HasPrefix(sc.Text(), "data: ") {
+			break
+		}
+	}
+	resp.Body.Close()
+
+	m, err := http.Get(srv.URL + "/metrics")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Body.Close()
+	var body strings.Builder
+	ms := bufio.NewScanner(m.Body)
+	for ms.Scan() {
+		body.WriteString(ms.Text() + "\n")
+	}
+	if !strings.Contains(body.String(), `pricing_feed_ticks_published_total{symbol="EURUSD"}`) {
+		t.Fatalf("métrique de ticks absente:\n%s", body.String())
+	}
+}
+
 func TestStreamEmitsTicks(t *testing.T) {
 	srv := httptest.NewServer(New(pricing.NewGenerator(pricing.DefaultInstruments(), 1), time.Millisecond))
 	defer srv.Close()
