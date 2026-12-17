@@ -6,3 +6,27 @@ updates:
       interval: weekly
     commit-message:
       prefix: "ci"
+  - package-ecosystem: gomod
+    directory: /services/pricing-feed
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(pricing-feed)"
+  - package-ecosystem: pip
+    directory: /services/order-api
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(order-api)"
+  - package-ecosystem: docker
+    directory: /services/pricing-feed
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(pricing-feed)"
+  - package-ecosystem: docker
+    directory: /services/order-api
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(order-api)"
