@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,6 +8,8 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./order_api.db"
     log_level: str = "INFO"
+    pricing_feed_url: str | None = None
+    margin_rate: Decimal = Decimal("0.05")
 
 
 def get_settings() -> Settings:
