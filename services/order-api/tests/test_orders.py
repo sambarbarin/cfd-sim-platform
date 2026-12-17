@@ -35,6 +35,10 @@ def client() -> Iterator[TestClient]:
         yield c
 
 
+def test_readyz_checks_database(client: TestClient) -> None:
+    assert client.get("/readyz").json() == {"status": "ready"}
+
+
 def test_create_order_fills_at_ask(client: TestClient) -> None:
     resp = client.post("/orders", json={"symbol": "EURUSD", "side": "BUY", "quantity": "100"})
     assert resp.status_code == 201

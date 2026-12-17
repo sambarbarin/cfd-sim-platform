@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: pricing-feed
+    newName: cfd-sim-pricing-feed
+    newTag: local
+  - name: order-api
+    newName: cfd-sim-order-api
+    newTag: local
+patches:
+  - path: nodeport.yaml
