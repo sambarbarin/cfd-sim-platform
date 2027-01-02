@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/sambarbarin/cfd-sim-platform/compare/v0.1.0...v0.2.0) (2026-12-17)
+
+
+### Features
+
+* observabilité (métriques Prometheus, logs JSON, Grafana, SLO, k6) ([#30](https://github.com/sambarbarin/cfd-sim-platform/issues/30)) ([90e207a](https://github.com/sambarbarin/cfd-sim-platform/commit/90e207a9b490c0f25a8f53eb255eded2619ae3e9)), refs [#29](https://github.com/sambarbarin/cfd-sim-platform/issues/29)
+
 ## 0.1.0 (2026-12-17)
 
 
